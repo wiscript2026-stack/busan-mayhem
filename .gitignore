@@ -1,0 +1,8 @@
+node_modules/
+.qa/
+*.log
+.native-tools/
+native/.godot/
+native/export_credentials.cfg
+map-input/*.zip
+__pycache__/

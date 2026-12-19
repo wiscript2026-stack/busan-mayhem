@@ -1,0 +1,16 @@
+{
+  "name": "busan-mayhem",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/physics.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-sans-kr": "5.2.6",
+    "@fontsource/barlow-condensed": "5.2.6",
+    "esbuild": "0.25.10",
+    "three": "0.180.0"
+  }
+}

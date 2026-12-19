@@ -1,0 +1,35 @@
+Busan Mayhem 1.13 | Suyeong Bay map
+
+국토교통부 GIS건물통합정보 부산광역시 전체데이터, 2026-12-09
+브이월드 AL_D010_26_20261209. 건물 도형을 수영만 일대로 자르고 투영을 변경했으며, 일부 도형과 속성을 단순화하거나 추정값으로 보완했습니다. 본 게임의 표현에는 제작자의 가공이 들어가며 제공 기관의 보증을 의미하지 않습니다.
+https://www.vworld.kr/dtmk/dtmk_ntads_s002.do?svcCde=NA&dsId=18
+https://www.data.go.kr/data/15083092/fileData.do
+https://www.kogl.or.kr/info/licenseType1.do
+https://creativecommons.org/licenses/by/2.0/kr/
+
+© OpenStreetMap contributors. OSM snapshot 2026-12-18, South Korea extract by Geofabrik.
+The adapted OSM map database including derived roads, coastal shapes, place attributes and compiled layers is available under the Open Database License (ODbL) v1.0. The project includes the data in native/map and the conversion methods in tools/map. The attribution and data license apply to the map data separately from the game code.
+https://www.openstreetmap.org/copyright
+https://download.geofabrik.de/asia/south-korea/
+https://opendatacommons.org/licenses/odbl/1-0/
+
+출동 경로 데이터 dispatch.json은 위 OSM 도로 자료를 가공한 ODbL 자료입니다.
+경찰서 명칭과 주소는 경찰청 및 부산경찰청 안내를 참고했습니다. 지도상의 출발점은 인근 도로에 맞춘 추정값입니다.
+https://www.police.go.kr/LLonLMi/user/bbs/BD_selectBbsList.do?q_bbsCode=1038&q_tab=2
+https://www.bspolice.go.kr/view.do?no=61
+https://www.bspolice.go.kr/suyeong/view.do?no=1820
+군 지원대는 남구와 해운대구의 공개 주둔 지역을 참고해 배치한 가상의 게임 거점입니다.
+https://encykorea.aks.ac.kr/Article/E0066971
+https://www.fnnews.com/news/202502251505053164
+게임 내 배차, 접근 경로, 이동 속도와 시간은 게임 전용 설정입니다.
+
+Che, Yangzi et al. (2024). Building height of Asia in 3D-GloBFP, Zenodo.
+South Korea tile. Selected height estimates were matched to overlapping polygons and rounded to metres with two decimals. CC BY 4.0.
+https://doi.org/10.5281/zenodo.12674244
+https://creativecommons.org/licenses/by/4.0/
+
+Terrain Tiles by Mapzen, Skadi N35E129. Cropped, filtered and resampled.
+Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+Global ETOPO1 terrain data courtesy of the U.S. National Oceanic and Atmospheric Administration.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md

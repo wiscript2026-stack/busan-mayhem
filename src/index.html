@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#081423">
+  <title>BUSAN MAYHEM — 부산 대파괴</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcc22' d='M6 2h26L26 30H0Z'/%3E%3Cpath d='M17 4 6 18h8l-2 10 13-16h-8Z'/%3E%3C/svg%3E">
+  <!-- STYLE -->
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z" fill="currentColor"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5Z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.2M9.5 9h.2M14 9h.2M18.5 9h.2M5 12h.2M9.5 12h.2M14 12h.2M18.5 12h.2M8 15.5h8"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.6 1.9.9 2.5-1.1 2.3 3.5-2 2.1.2 2-.2 2 2 2.1-2.3 3.5-2.5-1.1-1.9.9L14 22h-4l-.7-2.6-1.9-.9-2.5 1.1-2.3-3.5 2-2.1-.2-2 .2-2-2-2.1 2.3-3.5 2.5 1.1 1.9-.9Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 3q0-2 2-1l16 9q1.5 1 0 2L6 22q-2 1-2-1Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M12 23S3 14 3 10a9 9 0 1 1 18 0c0 4-9 13-9 13Zm0-9.5a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 1 0 0 7.2Z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="5" stroke-linecap="butt" d="M8 4v16m8-16v16"/></symbol>
+    <symbol id="i-blast" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="m2 30 4-12-5 1 16-15a9 9 0 0 1 12 13L15 31v-6Zm14-19a5.6 5.6 0 1 0 11 1 5.6 5.6 0 0 0-11-1Z"/></symbol>
+    <symbol id="i-laser" viewBox="0 0 32 32"><path d="M3 28 21 10M1 23l12-12m-4 20 13-13M22 2l.5 4L28 2l-2 6 5 1-5 2 2 5-5-2" stroke-width="2.6"/></symbol>
+    <symbol id="i-rock" viewBox="0 0 32 32"><path d="m4 14 11-10-1 6L31 1l-9 15 6-1-11 12a9.5 9.5 0 1 1-13-13Z"/><path d="m5 19 6-5 6 3 1 6-5 4-6-2Z" fill="currentColor"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 32 32"><path d="M10 10C-9 16 6 24 16 24s25-8 6-14M6 24q10 7 20 0M16 3l-6 13h5l-2 6 10-13h-6l2-6Z"/></symbol>
+    <symbol id="i-fly" viewBox="0 0 24 24"><path d="m2 12 20-10-9 20-3-8ZM10 14 22 2"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 21 5-7 2-6 4 5h4M4 13l3-4 5-1m-2 6 5 2 2 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m4 15 8-8 8 8"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 3h12v6c0 9-12 9-12 0ZM6 5H2q0 8 5 7m11-7h4q0 8-5 7m-5 4v4m-5 1h10"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 3v7h7M3 10a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8m-17-2v12h5v-7h4v7h5V9"/></symbol>
+  </svg>
+  <main id="game" hidden>
+    <canvas id="world" tabindex="-1" aria-label="부산 3D 게임"></canvas>
+    <div id="hud">
+      <div class="vignette"></div><div id="flash"></div>
+      <div class="scoreboard">
+        <div class="scoretitle"><span class="slashes"></span>파괴 점수</div>
+        <div class="scoreline"><b id="score">0</b><span id="combo"></span></div>
+        <div class="meter"><i id="progress"></i></div>
+        <div class="status"><span>도시 파괴율 <strong id="percent">0%</strong></span><span id="destroyed"></span></div>
+      </div>
+      <div class="topright">
+        <button class="square" id="pause" aria-label="일시정지" title="일시정지 (Esc)"><svg><use href="#i-pause"/></svg></button>
+      </div>
+      <div class="aim"><div id="cross"><i></i></div><div id="hit">×</div><div id="gain"></div></div>
+      <div id="notice"></div>
+      <div id="mapArea">
+        <canvas id="map" width="340" height="340" aria-label="미니맵"></canvas>
+        <div class="district"><svg><use href="#i-pin"/></svg><span id="district">광안리</span></div>
+        <button id="openMap"><kbd>M</kbd> 전체 지도</button>
+      </div>
+      <div id="powerBar">
+        <button data-power="0" class="selected"><kbd>1</kbd><svg><use href="#i-blast"/></svg><span>파괴탄</span></button>
+        <button data-power="1"><kbd>2</kbd><svg><use href="#i-laser"/></svg><span>열선</span></button>
+        <button data-power="2"><kbd>3</kbd><svg><use href="#i-rock"/></svg><span>운석</span></button>
+        <button data-power="3"><kbd>E</kbd><svg><use href="#i-wave"/></svg><span>충격파</span></button>
+      </div>
+      <div id="flight">
+        <button id="mode"><kbd>F</kbd><svg><use id="modeIcon" href="#i-fly"/></svg><span id="modeLabel">비행</span></button>
+        <div><strong id="alt">0</strong> m</div>
+      </div>
+      <div id="hints"></div>
+      <div id="touch">
+        <div id="stick"><i></i></div>
+        <button id="ascend" aria-label="상승"><svg><use href="#i-up"/></svg></button>
+        <button id="descend" aria-label="하강"><svg><use href="#i-up"/></svg></button>
+        <button id="fire" aria-label="공격"><svg><use href="#i-blast"/></svg></button>
+      </div>
+    </div>
+  </main>
+  <main id="title">
+    <div class="cover"></div>
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <div class="menu">
+      <h1 aria-label="BUSAN MAYHEM"><canvas id="wordmark" width="1640" height="910"></canvas></h1>
+      <div class="subtitle"><i></i>부산 대파괴<i></i></div>
+      <div class="actions">
+        <button id="start" class="primary"><svg><use href="#i-play"/></svg><span>게임 시작</span></button>
+        <div class="secondary">
+          <button data-panel="controls"><svg><use href="#i-keys"/></svg>조작법</button>
+          <button data-panel="settings"><svg><use href="#i-gear"/></svg>설정</button>
+        </div>
+      </div>
+    </div>
+    <div class="topright">
+      <button class="square" id="sound" title="소리 끄기" aria-label="소리 끄기"><svg><use id="soundIcon" href="#i-audio"/></svg></button>
+      <button class="square" id="full" title="전체 화면" aria-label="전체 화면"><svg><use id="fullIcon" href="#i-full"/></svg></button>
+    </div>
+    <div class="location"><svg><use href="#i-pin"/></svg>BUSAN, SOUTH KOREA</div>
+    <div class="best" id="best" hidden><svg><use href="#i-cup"/></svg>최고 기록 <b id="record"></b></div>
+  </main>
+  <div id="veil" hidden>
+    <section role="dialog" aria-modal="true" aria-labelledby="heading" id="modal">
+      <header><h2 id="heading"></h2><button class="close" aria-label="닫기"><svg><use href="#i-x"/></svg></button></header>
+      <div id="paused" hidden>
+        <div class="summary"><span>파괴 점수<b id="finalScore"></b></span><span>도시 파괴율<b id="finalPercent"></b></span></div>
+        <button id="resume" class="primary"><svg><use href="#i-play"/></svg>계속하기</button>
+        <button class="travel" data-panel="travel"><svg><use href="#i-pin"/></svg>지도 · 빠른 이동</button>
+        <div class="secondary">
+          <button data-panel="controls"><svg><use href="#i-keys"/></svg>조작법</button>
+          <button data-panel="settings"><svg><use href="#i-gear"/></svg>설정</button>
+        </div>
+        <div class="secondary">
+          <button data-panel="reset"><svg><use href="#i-restart"/></svg>도시 복구</button>
+          <button id="home"><svg><use href="#i-home"/></svg>타이틀로</button>
+        </div>
+      </div>
+      <div id="controls" hidden>
+        <dl class="desktopOnly">
+          <dt>이동 · 가속</dt><dd><kbd>W A S D</kbd><kbd>Shift</kbd></dd>
+          <dt>시점 조절</dt><dd>마우스 이동 · 방향키</dd>
+          <dt>비행 전환</dt><dd><kbd>F</kbd></dd>
+          <dt>점프 · 상승 / 하강</dt><dd><kbd>Space</kbd><kbd>C</kbd></dd>
+          <dt>공격</dt><dd>마우스 왼쪽 버튼 · <kbd>Z</kbd></dd>
+          <dt>능력 선택</dt><dd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · 휠</dd>
+          <dt>주변 충격파</dt><dd><kbd>E</kbd> · 오른쪽 버튼</dd>
+          <dt>지도 · 빠른 이동</dt><dd><kbd>M</kbd></dd>
+          <dt>일시정지</dt><dd><kbd>Esc</kbd><kbd>P</kbd></dd>
+        </dl>
+        <dl class="touchOnly">
+          <dt>이동</dt><dd>왼쪽 스틱</dd>
+          <dt>시점 조절</dt><dd>화면 드래그</dd>
+          <dt>비행 전환</dt><dd>오른쪽 위 이동 모드</dd>
+          <dt>점프 · 상승 / 하강</dt><dd>위 · 아래 화살표</dd>
+          <dt>공격</dt><dd>오른쪽 노란 버튼</dd>
+          <dt>능력 선택 · 충격파</dt><dd>화면 아래 능력 버튼</dd>
+          <dt>빠른 이동</dt><dd>전체 지도에서 목적지 터치</dd>
+        </dl>
+        <p>비행 중 가속하면 건물을 뚫고 지나갑니다. 조준점이 노란색일 때 공격해 보세요. 건물 아래쪽을 맞히면 위층까지 무너집니다. 3초 안에 이어서 파괴하면 콤보 점수가 올라갑니다.</p>
+      </div>
+      <div id="travel" hidden>
+        <canvas id="atlas" width="1152" height="884" aria-label="부산 해안 지도"></canvas>
+        <p>지도를 누르면 선택한 위치로 바로 이동합니다.</p>
+      </div>
+      <div id="settings" hidden>
+        <label>효과음 <input id="volume" type="range" min="0" max="100"><output for="volume"></output></label>
+        <label>시점 감도 <input id="sensitivity" type="range" min="20" max="200" step="5"><output for="sensitivity"></output></label>
+        <label>그래픽 품질 <select id="quality"><option value="auto">자동</option><option value="low">낮음</option><option value="high">높음</option></select></label>
+        <label>화면 흔들림 <input id="shake" type="checkbox"></label>
+        <label>미니맵 <input id="minimap" type="checkbox"></label>
+      </div>
+      <div id="reset" hidden>
+        <p>도시를 처음 상태로 되돌리고 현재 점수를 초기화합니다. 최고 기록은 유지됩니다.</p>
+        <button class="primary" id="rebuild">복구하고 다시 시작</button>
+      </div>
+      <div id="error" hidden><p id="errorText"></p></div>
+    </section>
+  </div>
+  <!-- LICENSES -->
+  <!-- GAME -->
+</body>
+</html>

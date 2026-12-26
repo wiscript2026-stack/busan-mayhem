@@ -263,6 +263,7 @@ UE 5.9 C++ 프로젝트와 RTX 3050용 설정은 [Unreal Engine 포트 실행 �
 - [전체 스토리와 플롯 「한 번만 더」](./docs/story/main-story.md)
 - [강동윤 인물 설정과 복수 에피소드 「앙코르」](./docs/story/kang-dongyun.md)
 - [홍재경 인물 설정과 단독 에피소드 「한 번만 더 갈게요」](./docs/story/hong-jaegyeong.md)
+- [강동윤과 홍재경의 관계 변화와 플레이어가 선택하지 않은 주인공의 판단 기준](./docs/story/protagonist-relationship.md)
 - [피라미 빌런과 중간 빌런, 회색 지대의 인물들](./docs/story/antagonists.md)
 - [백선영 인물 설정과 스승에게 숨긴 힘](./docs/story/baek-seonyeong.md)
 - [곽경무 인물 설정과 타락·각성의 과정](./docs/story/gwak-gyeongmu.md)

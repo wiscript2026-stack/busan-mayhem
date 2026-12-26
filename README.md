@@ -261,6 +261,8 @@ UE 5.9 C++ 프로젝트와 RTX 3050용 설정은 [Unreal Engine 포트 실행 �
 아래 스토리 기획 문서에는 주요 인물의 과거와 이야기의 결말에 관한 스포일러가 포함되어 있습니다.
 
 - [전체 스토리와 플롯 「한 번만 더」](./docs/story/main-story.md)
+- [초능력의 종류와 육성 규칙](./docs/story/superpowers.md) · [핸디캡 제거 연구](./docs/story/superpowers.md#핸디캡-제거-연구) · [강동윤과 홍재경의 육성 예시](./docs/story/superpowers.md#같은-연구점으로-달라지는-선택)
+  - 세부 스킬 트리 · [공격 7종](./docs/story/skills/attack.md) · [행동 5종](./docs/story/skills/action.md) · [상태 4종](./docs/story/skills/status.md) · [NPC 전투 패턴과 대응](./docs/story/skills/npc.md)
 - [강동윤 인물 설정과 복수 에피소드 「앙코르」](./docs/story/kang-dongyun.md)
 - [홍재경 인물 설정과 단독 에피소드 「한 번만 더 갈게요」](./docs/story/hong-jaegyeong.md)
 - [강동윤과 홍재경의 관계 변화와 플레이어가 선택하지 않은 주인공의 판단 기준](./docs/story/protagonist-relationship.md)

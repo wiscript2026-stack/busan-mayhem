@@ -4,6 +4,10 @@
 
 **[Windows 실행 파일 다운로드](https://github.com/wiscript2026-stack/busan-mayhem/raw/main/Windows/BusanMayhem.exe)** · [게임 안내](./Windows/게임%20안내.txt) · [라이선스와 출처](./Windows/THIRD_PARTY_NOTICES.txt)
 
+UE 5.9 C++ 프로젝트와 RTX 3050용 설정은 [Unreal Engine 포트 실행 안내](./unreal/README.md)에 있습니다. 원작에서 옮긴 동작과 남은 작업은 [Godot 1.13 기능별 이식 대조표](./unreal/GODOT_PORTING.md)에서 확인할 수 있습니다.
+
+[CitizenSample · 광안리 사진작가](./unreal/CitizenSample/README.md)에서 새 시민 모델의 360도 영상과 비교 사진을 보고 UE 5.9에서 직접 실행할 수 있습니다.
+
 실행 파일은 Git LFS로 관리합니다. 저장소를 복제한 뒤 실행 파일이 작은 텍스트 파일로 보이면 Git LFS를 설치하고 저장소 폴더에서 `git lfs pull`을 실행하세요.
 
 ![Windows 버전에서 노을이 질 때 광안리 해수욕장 위에서 광안대교를 바라보는 장면](./assets/desktop-view.png)

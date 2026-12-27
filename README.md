@@ -264,6 +264,7 @@ UE 5.9 C++ 프로젝트와 RTX 3050용 설정은 [Unreal Engine 포트 실행 �
 - [08-1. 스토리 모드의 진행 방식과 자유도](./docs/story/story-mode.md) · [도시 파괴 범위](./docs/story/story-mode.md#도시-파괴-범위) · [경찰 대응](./docs/story/story-mode.md#경찰-대응과-플레이어의-책임) · [다음 임무에 남는 기록](./docs/story/story-mode.md#다음-임무에-남는-기록)
 - [08-2. 스토리 전체 시간표](./docs/story/story-timeline.md) · [사건 사이의 자유 활동](./docs/story/story-timeline.md#사건-사이의-자유-활동) · [사건 당일의 시간대](./docs/story/story-timeline.md#사건이-있는-22일의-시간대) · [시설 복구와 인물 복귀](./docs/story/story-timeline.md#시설-복구와-인물-복귀)
 - [08-3. 사회적 반응과 경제, 캐릭터별 만족도](./docs/story/social-economy.md) · [공동 방송 정산](./docs/story/social-economy.md#공동-방송-한-편의-비교-기준) · [위험한 흥행 판정](./docs/story/social-economy.md#9-위험한-방식으로-흥행한-경험) · [개인 만족도](./docs/story/social-economy.md#10-성격에-따라-달라지는-개인-만족도)
+- [08-4. 자유 활동 및 일상 콘텐츠](./docs/story/free-activities.md) · [동윤의 활동](./docs/story/free-activities.md#2-강동윤이-혼자-할-수-있는-일) · [재경의 활동](./docs/story/free-activities.md#3-홍재경이-혼자-할-수-있는-일) · [공통 활동](./docs/story/free-activities.md#4-부산에서-함께하거나-각자-할-수-있는-일) · [시기별 활동](./docs/story/free-activities.md#8-이야기-진행에-따라-바뀌는-활동)
 - [초능력의 종류와 육성 규칙](./docs/story/superpowers.md) · [핸디캡 제거 연구](./docs/story/superpowers.md#핸디캡-제거-연구) · [강동윤과 홍재경의 육성 예시](./docs/story/superpowers.md#같은-연구점으로-달라지는-선택)
   - 세부 스킬 트리 · [공격 7종](./docs/story/skills/attack.md) · [행동 5종](./docs/story/skills/action.md) · [상태 4종](./docs/story/skills/status.md) · [NPC 전투 패턴과 대응](./docs/story/skills/npc.md)
 - [강동윤 인물 설정과 복수 에피소드 「앙코르」](./docs/story/kang-dongyun.md)

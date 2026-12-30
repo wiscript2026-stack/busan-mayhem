@@ -268,6 +268,7 @@ UE 5.9 C++ 프로젝트와 RTX 3050용 설정은 [Unreal Engine 포트 실행 �
 - [08-5. 게임 시스템 간 상호작용 및 통합 설계](./docs/story/system-interactions.md) · [판정 순서](./docs/story/system-interactions.md#1-한-행동에서-여러-결과가-생길-때) · [위험한 방송과 흥행](./docs/story/system-interactions.md#흥행을-판정하는-두-시기) · [정보 전달](./docs/story/system-interactions.md#3-누구에게-어떤-사실이-전달되는가)
 - [09-1. 스토리 분기 기본 구조](./docs/story/story-branches.md) · [공통 사건과 분기](./docs/story/story-branches.md#공통-사건과-달라지는-경로) · [계약과 보도](./docs/story/story-branches.md#계약과-보도의-결정-순서) · [중재와 신뢰 회복](./docs/story/story-branches.md#중재와-신뢰-회복) · [마지막 밤의 두 결정](./docs/story/story-branches.md#마지막-밤의-두-결정)
 - [09-2. 스토리 분기 조건 및 선택 기록 설계](./docs/story/choice-records.md) · [분기 조건표](./docs/story/choice-records.md#분기-조건표) · [동료의 판단](./docs/story/choice-records.md#같은-사건에서-바뀌는-결정권) · [두 시점의 기록 예시(JSON)](./docs/story/examples/choice-records.json)
+- [09-3. 주요 사건별 스토리 분기표](./docs/story/event-branches.md) · [두 주인공 비교](./docs/story/event-branches.md#한눈에-보는-두-시점) · [두 회차의 선택과 결과](./docs/story/event-branches.md#두-회차의-선택과-결과) · [분기표(XLSX)](./docs/story/event-branches.xlsx)
 - [초능력의 종류와 육성 규칙](./docs/story/superpowers.md) · [핸디캡 제거 연구](./docs/story/superpowers.md#핸디캡-제거-연구) · [강동윤과 홍재경의 육성 예시](./docs/story/superpowers.md#같은-연구점으로-달라지는-선택)
   - 세부 스킬 트리 · [공격 7종](./docs/story/skills/attack.md) · [행동 5종](./docs/story/skills/action.md) · [상태 4종](./docs/story/skills/status.md) · [NPC 전투 패턴과 대응](./docs/story/skills/npc.md)
 - [강동윤 인물 설정과 복수 에피소드 「앙코르」](./docs/story/kang-dongyun.md)

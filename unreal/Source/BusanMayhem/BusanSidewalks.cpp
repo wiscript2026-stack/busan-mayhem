@@ -1,5 +1,7 @@
 #include "BusanStreetLife.h"
 #include "BusanCity.h"
+#include "BusanCitizenSample.h"
+#include "Components/DirectionalLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
@@ -91,6 +93,43 @@ void ABusanStreetLife::LoadWalkers()
         Path.Route.Add(City->Sites[I]-Offset); Path.Route.Add(City->Sites[I]+Offset);
         Populate(Path,1,I);
     }
+    // Keep the quest walker and put the two joggers on separate stretches
+    // of Gwangalli. Both routes participate in the existing crowd cap.
+    if (Residents.IsValidIndex(1) && !GetWorld()->GetAuthGameMode<ABusanCitizenSampleMode>())
+    {
+        Featured.SetNum(CitizenMotion::ProfileCount);
+        const bool Photographer=Featured[CitizenMotion::Gaeun].Load(*this,CitizenMotion::Gaeun);
+        const bool Local=Featured[CitizenMotion::Minjun].Load(*this,CitizenMotion::Minjun);
+        const bool Visitor=Featured[CitizenMotion::Visitor].Load(*this,CitizenMotion::Visitor);
+        if (!Photographer || !Local || !Visitor)
+            UE_LOG(LogTemp,Warning,TEXT("BUSAN_CITIZEN incomplete roster, using ordinary walkers for missing assets"));
+        if (Photographer) Walkers[Residents[1]].Appearance=CitizenMotion::Gaeun;
+        // Fixed shore-side bounce for otherwise black silhouettes at sunset.
+        // No shadow map, no light on buildings or the existing instanced crowd.
+        ShoreBounce=NewObject<UDirectionalLightComponent>(this);
+        ShoreBounce->SetMobility(EComponentMobility::Movable);
+        ShoreBounce->SetCastShadows(false);
+        ShoreBounce->SetLightingChannels(false,true,false);
+        ShoreBounce->SetWorldRotation(FRotator(-24,62,0));
+        ShoreBounce->SetLightColor(FLinearColor(.79f,.87f,1.f));
+        ShoreBounce->SetVisibility(false);
+        ShoreBounce->RegisterComponent();
+        auto AddJogger=[&](CitizenMotion::EProfile Profile,FVector Mid,FVector HalfRoute)
+        {
+            auto& Path=Paths.AddDefaulted_GetRef();
+            Path.Route.Add(Mid+HalfRoute);
+            Path.Route.Add(Mid-HalfRoute);
+            Populate(Path,1,INDEX_NONE);
+            auto& W=Walkers[Path.People[0]];
+            W.Appearance=Profile; W.Jogging=true; W.Sign=1; W.Style=2; W.Height=1.04; W.Width=1.1;
+            W.Dye=Profile==CitizenMotion::Minjun ? 0 : 2;
+            W.Speed=296; W.Start=W.Along=Path.Route.Length*.5;
+            W.Lane=0; W.Wait=6; W.Facing=FVector(-1.,-.5,0.).GetSafeNormal();
+            W.LastPosition=Mid; W.LastPosition.Z=City->Ground(Mid);
+        };
+        if (Local) AddJogger(CitizenMotion::Minjun,City->Sites[1]+FVector(145,185,0),FVector(1130,0,0));
+        if (Visitor) AddJogger(CitizenMotion::Visitor,City->Sites[1]+FVector(-9600,-4900,0),FVector(1010,505,0));
+    }
 }
 
 void ABusanStreetLife::ReleaseDoor(int32 Id)
@@ -147,7 +186,7 @@ void ABusanStreetLife::StepWalker(int32 Id,float Dt,FVector Player)
     auto& W=Walkers[Id]; const auto& Path=Paths[W.Path]; const auto& R=Path.Route;
     if (W.Health<=0 || W.DownUntil>Clock || W.Visit==FWalker::Sheltered) { W.Stride=0; return; }
     const bool Running=W.PanicUntil>Clock;
-    const bool Talking=City->Talking && Id==City->Partner;
+    const bool Talking=!Running && City->Talking && Id==City->Partner;
     FVector Dir;
     auto LanePoint=[&]()
     {
@@ -190,7 +229,7 @@ void ABusanStreetLife::StepWalker(int32 Id,float Dt,FVector Player)
     }
     else if (Running || Clock>=W.Wait)
     {
-        double Speed=W.Speed+(Running?292:0);
+        double Speed=Running && W.Jogging ? 442. : W.Speed+(Running?292:0);
         for (int Other:Path.People)
         {
             const auto& O=Walkers[Other];
@@ -200,7 +239,11 @@ void ABusanStreetLife::StepWalker(int32 Id,float Dt,FVector Player)
         }
         const double Last=W.Along;
         W.Along=FMath::Clamp(Last+Dt*Speed*W.Sign,0.,R.Length);
-        if (Last==W.Along && Speed>2 && !Running) { W.Wait=Clock+.52+.14*W.Dye; W.Sign=-W.Sign; }
+        if (Last==W.Along && Speed>2 && (!Running || W.Jogging))
+        {
+            if (!Running) W.Wait=Clock+(W.Jogging ? 6. : .52+.14*W.Dye);
+            W.Sign=-W.Sign;
+        }
         R.Sample(W.Along,Dir);
         double Lane=W.Sign*(30.2+4.6*FMath::Sin(W.Along*.0045+W.Dye));
         const FVector Side=FVector::CrossProduct(FVector::UpVector,Dir);
@@ -227,20 +270,69 @@ void ABusanStreetLife::StepWalker(int32 Id,float Dt,FVector Player)
 
 void ABusanStreetLife::MoveWalkers(float Dt,FVector Player)
 {
+    bool Seen[CitizenMotion::ProfileCount]={};
     TArray<FTransform> Draw[7],Portal[2],Shadows; TArray<int> Drawn[7];
     for (int Id:Nearby)
     {
-        auto& W=Walkers[Id]; StepWalker(Id,Dt,Player);
+        auto& W=Walkers[Id];
+        const FVector Previous=W.LastPosition;
+        StepWalker(Id,Dt,Player);
         if (W.Visit==FWalker::Inside || W.Visit==FWalker::Sheltered) continue;
         const int Style=FVector::DistSquared(W.LastPosition,Player)>5500.*5500 ? 6 : W.Style;
         FVector P=W.LastPosition; FRotator R=W.Facing.Rotation();
         if (W.Health<=0 || W.DownUntil>Clock) { P=W.Rest; R=W.FallFacing.Rotation(); }
-        Drawn[Style].Add(Id); Draw[Style].Emplace(R,P,FVector(W.Height,W.Height*W.Width,W.Height));
+        bool Detailed=false;
+        if (W.Appearance!=INDEX_NONE && W.Health>0 && W.DownUntil<=Clock)
+        {
+            auto& Citizen=Featured[W.Appearance];
+            // Hysteresis prevents repeated hand-offs while hovering near the boundary.
+            if (FVector::DistSquared(P,Player)<FMath::Square(Citizen.Visible?4100.:3600.))
+            {
+                const double Speed=FVector::Dist2D(P,Previous)/FMath::Max(.0001f,Dt);
+                int Action=CitizenMotion::Photo;
+                if (W.PanicUntil>Clock)
+                {
+                    // Joggers reverse at the ends of their routes. A quest giver
+                    // stops there until the area is safe enough to walk back.
+                    Action=Speed<2 && !W.Jogging ? CitizenMotion::TakeCover : CitizenMotion::Flee;
+                }
+                else if (City->Talking && City->Partner==Id) Action=CitizenMotion::Talk;
+                else if (Speed>2) Action=Speed>210 ? CitizenMotion::Run : CitizenMotion::Walk;
+                else if (W.Jogging)
+                {
+                    // Alternate the two six-second rests. Do not pull a prop
+                    // out for the brief pause just after closing a conversation.
+                    if (Citizen.Current==CitizenMotion::Talk && W.Wait-Clock<.5) Action=CitizenMotion::Talk;
+                    else Action=W.Sign>0 ? CitizenMotion::Drink : CitizenMotion::Video;
+                }
+                else if (int(Clock/6.)%2) Action=CitizenMotion::Video;
+                Citizen.Move(P+FVector(0,0,.35),R,Action,Speed,Dt);
+                Seen[W.Appearance]=true;
+                Detailed=true;
+            }
+        }
+        if (!Detailed)
+        {
+            Drawn[Style].Add(Id);
+            Draw[Style].Emplace(R,P,FVector(W.Height,W.Height*W.Width,W.Height));
+        }
         if (FVector::DistSquared(P,Player)<FMath::Square(11000.))
         {
             const double Fallen=W.Health<=0 ? 1. : FMath::Clamp((W.DownUntil-Clock)/1.14,0.,1.);
             Shadows.Emplace(R,P+FVector(0,0,1.8),FVector(.61+1.3*Fallen,.72,1.));
         }
+    }
+    bool AnyVisible=false;
+    for (int I=0;I<Featured.Num();++I)
+    {
+        if (!Seen[I]) Featured[I].Hide();
+        else AnyVisible=true;
+    }
+    if (ShoreBounce)
+    {
+        const int Hour=City->Progress->Hour;
+        ShoreBounce->SetVisibility(AnyVisible && Hour!=2);
+        ShoreBounce->SetIntensity(Hour==0 ? 1780.f : 875.f);
     }
     for (int Id:VisibleDoors)
     {

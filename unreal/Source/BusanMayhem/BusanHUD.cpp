@@ -1,5 +1,6 @@
 #include "BusanUI.h"
 #include "BusanCity.h"
+#include "BusanCitizenSample.h"
 #include "Engine/Font.h"
 #include "Engine/Texture2D.h"
 #include "Fonts/CompositeFont.h"
@@ -187,11 +188,39 @@ void ABusanHUD::ClickAt(FVector2D ViewportPoint)
 void ABusanHUD::DrawHUD()
 {
     Super::DrawHUD();
-    auto* P=Cast<ABusanPlayer>(GetOwningPawn());
-    if (!Canvas || !P || !P->City || !P->City->Progress || !FSlateApplication::IsInitialized()) return;
+    if (!Canvas || !FSlateApplication::IsInitialized()) return;
     Unit=FMath::Min(Canvas->ClipX/1366.f,Canvas->ClipY/768.f);
     if (Unit<=0) return;
     Origin=(FVector2D(Canvas->ClipX,Canvas->ClipY)-FVector2D(1366,768)*Unit)*.5;
+    if (const auto* Sample=Cast<ABusanCitizenSample>(GetOwningPawn()))
+    {
+        if (Sample->Action==INDEX_NONE || !Sample->ShowControls || !Sample->CaptureDir.IsEmpty()) return;
+        FPainter D{*this,FSlateApplication::Get().GetRenderer()->GetFontMeasureService()};
+        const int32 Clips=Sample->MotionCount();
+        const float Extra=(Clips-CitizenMotion::StudyCount)*103.f;
+        const float Info=893.f+Extra*.5f;
+        D.Area(239-Extra*.5f,692,888+Extra,58,RGB(0x071524,.91f),FLinearColor::Transparent,0);
+        for (int I=0; I<Clips; ++I)
+        {
+            const float Left=247+I*103-Extra*.5f;
+            const bool Active=Sample->Action==I;
+            if (Active) D.Area(Left,700,96,42,Gold,FLinearColor::Transparent,0);
+            D.Text(Left+13,727,FString::FromInt(I+1),16,Active?Ink:Gold,Latin);
+            D.Text(Left+34,727,CitizenMotion::Clips[I].Label,I>=CitizenMotion::Drink?14:16,Active?Ink:Paper,Heavy);
+        }
+        D.Line(Info-17,705,Info-17,737,RGB(0x8094a2,.6f));
+        D.Text(Info,717,Sample->Paused?TEXT("Space  재생"):TEXT("Space  일시정지"),14);
+        D.Text(Info+117,717,Sample->CycleActions?TEXT("A  자동 재생"):TEXT("A  한 동작 반복"),14,Mint);
+        if (!Sample->Pair.IsEmpty())
+        {
+            const TCHAR* Subject=Sample->Focus ? CitizenMotion::Profiles[Sample->Focus-1].Label : TEXT("가은 · 민준");
+            D.Text(Info,737,FString::Printf(TEXT("V  구도   H  숨기기   M  전환   ·   %s"),Subject),12,Pale);
+        }
+        else D.Text(893,737,TEXT("V  구도     H  숨기기     M  모델 보기"),13,Pale);
+        return;
+    }
+    auto* P=Cast<ABusanPlayer>(GetOwningPawn());
+    if (!P || !P->City || !P->City->Progress) return;
     float X,Y;
     Mouse=PlayerOwner->bShowMouseCursor && PlayerOwner->GetMousePosition(X,Y) ? (FVector2D(X,Y)-Origin)/Unit : FVector2D(-100,-100);
     if (!LastMouse.Equals(Mouse,.5)) { KeyboardFocus=false; Focused=NAME_None; }

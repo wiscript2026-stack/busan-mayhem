@@ -212,6 +212,8 @@ FString ABusanCity::SpeakerName(int32 Id) const
     if (!Street || !Street->Walkers.IsValidIndex(Id)) return {};
     const auto& W=Street->Walkers[Id];
     if (W.Client>=0) return Clients[W.Client];
+    if (W.Appearance==CitizenMotion::Minjun) return TEXT("민준");
+    if (W.Appearance==CitizenMotion::Visitor) return TEXT("알렉스");
     return ChatNames.IsEmpty()?FString(TEXT("시민")):ChatNames[(W.Path*13+W.Ordinal*7+W.Dye)%ChatNames.Num()];
 }
 
@@ -238,6 +240,8 @@ bool ABusanCity::Interact(const FVector& Eye,const FVector& Look,const FVector& 
     {
         if (W.Client>=0 && HasPower(W.Client)) ChatLine=TEXT("지난번엔 고마웠어요. ")+Powers[W.Client]+TEXT(" 기술은 잘 쓰고 계세요?");
         else if (W.Client>=0 && Job>=0) ChatLine=TEXT("제 일은 조금 뒤에 부탁드릴게요. 먼저 ")+Clients[Job]+TEXT(" 님을 만나 보세요.");
+        else if (W.Appearance==CitizenMotion::Minjun) ChatLine=TEXT("퇴근하고 여기서 한 바퀴 뛰면 속이 시원해요. 오늘은 바람도 딱 좋네요.");
+        else if (W.Appearance==CitizenMotion::Visitor) ChatLine=TEXT("부산은 처음이에요. 광안대교 야경을 보려고 여기까지 왔어요.");
         else ChatLine=Greetings.IsEmpty()?FString(TEXT("안녕하세요.")):Greetings[Identity%Greetings.Num()];
     }
     Sound(TEXT("ui"),.55f);

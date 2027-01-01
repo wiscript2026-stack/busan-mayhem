@@ -2,12 +2,14 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "BusanCitizen.h"
 #include "BusanStreetLife.generated.h"
 
 class ABusanCity;
 class ABusanPlayer;
 class UInstancedStaticMeshComponent;
 class UPointLightComponent;
+class UDirectionalLightComponent;
 
 UCLASS()
 class ABusanStreetLife : public AActor
@@ -49,6 +51,8 @@ private:
     };
     struct FWalker
     {
+        int32 Appearance=INDEX_NONE;
+        bool Jogging=false;
         int32 Path=0, Ordinal=0, Style=0, Dye=0, Client=INDEX_NONE, Door=INDEX_NONE;
         enum EVisit { Street, Enter, Inside, Exit, Sheltered } Visit=Street;
         double Along=0, Start=0, Lane=0, Speed=140, Sign=1, Height=1, Width=1, Into=0;
@@ -89,6 +93,8 @@ private:
     UPROPERTY() TObjectPtr<ABusanCity> City;
     UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Cars;
     UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> People;
+    UPROPERTY() TArray<FBusanCitizen> Featured;
+    UPROPERTY() TObjectPtr<UDirectionalLightComponent> ShoreBounce;
     UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> FootShadows;
     TArray<FRoute> Roads;
     TArray<FVehicle> Vehicles;

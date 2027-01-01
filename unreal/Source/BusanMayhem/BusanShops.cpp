@@ -127,7 +127,8 @@ bool ABusanStreetLife::InspectPerson(FVector Eye,FVector Look,double Distance,FS
     const auto& W=Walkers[Nearest];
     const TCHAR* Activity=W.Health<=0?TEXT("사망"):W.DownUntil>Clock?TEXT("충격으로 넘어짐"):
         W.PanicUntil>Clock?TEXT("대피 중"):W.Visit==FWalker::Enter?TEXT("건물로 들어가는 중"):
-        W.Visit==FWalker::Exit?TEXT("건물에서 나오는 중"):W.Wait>Clock?TEXT("잠시 멈춤"):TEXT("걷는 중");
+        W.Visit==FWalker::Exit?TEXT("건물에서 나오는 중"):W.Wait>Clock?TEXT("잠시 멈춤"):
+        W.Jogging?TEXT("달리는 중"):TEXT("걷는 중");
     Description=FString::Printf(TEXT("%s   ·   %s   ·   HP %d"),*City->SpeakerName(Nearest),Activity,FMath::RoundToInt(W.Health));
     return true;
 }

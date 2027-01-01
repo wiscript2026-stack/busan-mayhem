@@ -51,6 +51,7 @@ if ($Package) {
     Invoke-Step (Join-Path $batch 'RunUAT.bat') @('BuildCookRun',"-project=$project",'-platform=Win64','-clientconfig=Development','-build','-cook','-stage','-pak','-archive',"-archivedirectory=$Archive",'-nop4','-unattended','-utf8output')
     $game = Get-ChildItem -File -Recurse -LiteralPath $Archive -Filter 'BusanMayhem.exe' | Sort-Object { $_.FullName.Length } | Select-Object -First 1
     if (-not $game) { throw 'Packaged executable not found.' }
+    Copy-Item -LiteralPath (Join-Path $projectDir 'CitizenSample\CITIZEN-NOTICES.txt') -Destination $game.DirectoryName -Force
     foreach ($notice in @('GIS-NOTICES.txt','ofl-kr.txt','ofl-barlow.txt')) {
         Copy-Item -LiteralPath (Join-Path $projectDir "Content\CityData\$notice") -Destination $game.DirectoryName -Force
     }

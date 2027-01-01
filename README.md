@@ -278,6 +278,7 @@ UE 5.9 C++ 프로젝트와 RTX 3050용 설정은 [Unreal Engine 포트 실행 �
 - [09-2. 스토리 분기 조건 및 선택 기록 설계](./docs/story/choice-records.md) · [분기 조건표](./docs/story/choice-records.md#분기-조건표) · [동료의 판단](./docs/story/choice-records.md#같은-사건에서-바뀌는-결정권) · [두 시점의 기록 예시(JSON)](./docs/story/examples/choice-records.json)
 - [09-3. 주요 사건별 스토리 분기표](./docs/story/event-branches.md) · [두 주인공 비교](./docs/story/event-branches.md#한눈에-보는-두-시점) · [두 회차의 선택과 결과](./docs/story/event-branches.md#두-회차의-선택과-결과) · [분기표(XLSX)](./docs/story/event-branches.xlsx)
 - [09-4. 스토리 분기 종합 검증 및 예외 상황 설계](./docs/story/branch-audit.md) · [약속과 미해결 책임](./docs/story/branch-audit.md#약속과-미해결-책임) · [결말별 회차 기록](./docs/story/branch-audit.md#같은-결말에-남기는-회차-기록) · [검증 결과](./docs/story/branch-audit.md#분기-검증-결과)
+- [10-1. 「한 번만 더」 챕터 설계](./docs/story/chapter-design.md) · [8개 챕터와 일정](./docs/story/chapter-design.md#8개-챕터를-나누는-기준) · [결전과 마지막 선택의 저장 위치](./docs/story/chapter-design.md#결전과-마지막-선택을-다시-시작하는-위치) · [두 시점 검증표](./docs/story/chapter-checks.md)
 - [초능력의 종류와 육성 규칙](./docs/story/superpowers.md) · [핸디캡 제거 연구](./docs/story/superpowers.md#핸디캡-제거-연구) · [강동윤과 홍재경의 육성 예시](./docs/story/superpowers.md#같은-연구점으로-달라지는-선택)
   - 세부 스킬 트리 · [공격 7종](./docs/story/skills/attack.md) · [행동 5종](./docs/story/skills/action.md) · [상태 4종](./docs/story/skills/status.md) · [NPC 전투 패턴과 대응](./docs/story/skills/npc.md)
 - [강동윤 인물 설정과 복수 에피소드 「앙코르」](./docs/story/kang-dongyun.md)

@@ -6,6 +6,8 @@
 #include "Components/InputComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/StaticMesh.h"
@@ -44,7 +46,9 @@ namespace
         {{0,0,85}, 648, 11, 29, 7.1f}, {{2,0,144}, 217, 3, 29, 3.8f},
         {{16,0,104}, 123, 4, 29, 6.3f}, {{9,21,138}, 149, 3, 28, 5.6f},
         {{1,0,119}, 354, 7, 32, 4.5f}, {{-4,0,142}, 203, 3, 28, 6.3f},
-        {{11.8,23.6,136.2}, 79, 3, 26, 8.f}
+        {{11.8,23.6,136.2}, 79, 3, 26, 8.f},
+        {{10,0,125}, 314, 9, 31, 7.1f}, {{5,0,79}, 749, 15, 29, 7.1f},
+        {{44,0,138}, 99, 15, 26, 10.f}
     };
     struct FShot { const TCHAR* Name; int Framing; double Angle; bool Old; int Hour; int Light=CoastDaylight; };
     const FShot Stills[] = {
@@ -66,7 +70,7 @@ namespace
 ABusanCitizenSampleMode::ABusanCitizenSampleMode()
 {
     DefaultPawnClass = ABusanCitizenSample::StaticClass();
-    HUDClass = nullptr;
+    HUDClass = ABusanHUD::StaticClass();
 }
 
 ABusanCitizenSample::ABusanCitizenSample()
@@ -75,6 +79,23 @@ ABusanCitizenSample::ABusanCitizenSample()
     RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Study"));
     Photographer = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Photographer"));
     Photographer->SetupAttachment(RootComponent);
+    Performer = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Citizen"));
+    Performer->SetupAttachment(RootComponent);
+    Performer->SetRelativeRotation(FRotator(0, SubjectYaw, 0));
+    Performer->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Performer->SetVisibility(false);
+    Performer->AddTickPrerequisiteActor(this);
+    Phone = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Phone"));
+    Phone->SetupAttachment(RootComponent);
+    Phone->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Phone->SetVisibility(false);
+    PhoneLens = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("PhoneLens"));
+    PhoneLens->SetupAttachment(Phone);
+    PhoneLens->SetRelativeLocation(FVector(1,0,0));
+    PhoneLens->bCaptureEveryFrame = false;
+    PhoneLens->bCaptureOnMovement = false;
+    PhoneLens->bAlwaysPersistRenderingState = true;
+    PhoneLens->FOVAngle = 69;
     Hair = CreateDefaultSubobject<UGroomComponent>(TEXT("CombedHair"));
     Hair->SetupAttachment(Photographer);
     Hair->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -103,6 +124,24 @@ void ABusanCitizenSample::BeginPlay()
     FParse::Value(FCommandLine::Get(), TEXT("CitizenSkyScale="), TestSkyScale);
     if (FParse::Param(FCommandLine::Get(),TEXT("CitizenLightStudy")) && !CaptureDir.IsEmpty()) FirstShot=Shot=15;
     if (!CaptureDir.IsEmpty()) IFileManager::Get().MakeDirectory(*CaptureDir, true);
+    if (FParse::Param(FCommandLine::Get(),TEXT("CitizenPair")))
+    {
+        Pair.SetNum(CitizenMotion::ProfileCount);
+        FString Requested;
+        FParse::Value(FCommandLine::Get(),TEXT("CitizenFocus="),Requested);
+        for (int32 I=0; I<Pair.Num(); ++I)
+        {
+            if (!Pair[I].Load(*this,static_cast<CitizenMotion::EProfile>(I)))
+            {
+                UE_LOG(LogTemp,Error,TEXT("CITIZEN_PAIR missing %s"),CitizenMotion::Profiles[I].Mesh);
+                FPlatformMisc::RequestExitWithStatus(false,1);
+                return;
+            }
+            if (Requested.Equals(CitizenMotion::Profiles[I].Mesh,ESearchCase::IgnoreCase)) Focus=I+1;
+        }
+        for (TActorIterator<ABusanCity> It(GetWorld()); It; ++It) { City = *It; break; }
+        return;
+    }
     Photographer->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/CitizenSample/SM_ShorePhotographer/StaticMeshes/SM_ShorePhotographer.SM_ShorePhotographer")));
     if (auto* Groom=LoadObject<UGroomAsset>(nullptr, TEXT("/Game/CitizenSample/GA_PhotographerHair.GA_PhotographerHair")))
     {
@@ -122,30 +161,39 @@ void ABusanCitizenSample::BeginPlay()
 void ABusanCitizenSample::SetupPlayerInputComponent(UInputComponent* Input)
 {
     Super::SetupPlayerInputComponent(Input);
-    const FKey Keys[] = {EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four};
+    const FKey Keys[] = {EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,
+                         EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
     for (int Index=0; Index<UE_ARRAY_COUNT(Keys); ++Index)
     {
         FInputKeyBinding Binding(FInputChord(Keys[Index]), IE_Pressed);
-        Binding.KeyDelegate.GetDelegateForManualSet().BindLambda([this,Index]{ SelectFrame(Index); });
+        Binding.KeyDelegate.GetDelegateForManualSet().BindLambda([this,Index]{ SelectNumber(Index); });
         Input->KeyBindings.Add(MoveTemp(Binding));
     }
-    FInputKeyBinding HairView(FInputChord(EKeys::Five), IE_Pressed);
-    HairView.KeyDelegate.GetDelegateForManualSet().BindLambda([this]{ Orbit=173; SelectFrame(5); });
-    Input->KeyBindings.Add(MoveTemp(HairView));
-    FInputKeyBinding CoatView(FInputChord(EKeys::Six), IE_Pressed);
-    CoatView.KeyDelegate.GetDelegateForManualSet().BindLambda([this]{ Orbit=CoatReviewAngle; SelectFrame(1); });
-    Input->KeyBindings.Add(MoveTemp(CoatView));
-    FInputKeyBinding FrontView(FInputChord(EKeys::Seven), IE_Pressed);
-    FrontView.KeyDelegate.GetDelegateForManualSet().BindLambda([this]{ Orbit=FrontReviewAngle; SelectFrame(1); });
-    Input->KeyBindings.Add(MoveTemp(FrontView));
-    FInputKeyBinding GripView(FInputChord(EKeys::Eight), IE_Pressed);
-    GripView.KeyDelegate.GetDelegateForManualSet().BindLambda([this]{ Orbit=FrontReviewAngle; SelectFrame(6); });
-    Input->KeyBindings.Add(MoveTemp(GripView));
+    Input->BindKey(EKeys::M, IE_Pressed, this, &ABusanCitizenSample::ToggleMotions);
     Input->BindKey(EKeys::L, IE_Pressed, this, &ABusanCitizenSample::CycleLight);
     Input->BindKey(EKeys::Tab, IE_Pressed, this, &ABusanCitizenSample::ToggleReference);
     Input->BindKey(EKeys::T, IE_Pressed, this, &ABusanCitizenSample::NextHour);
     Input->BindKey(EKeys::MouseScrollUp, IE_Pressed, this, &ABusanCitizenSample::ZoomIn);
     Input->BindKey(EKeys::MouseScrollDown, IE_Pressed, this, &ABusanCitizenSample::ZoomOut);
+}
+
+void ABusanCitizenSample::SelectNumber(int Index)
+{
+    if (!Ready || !CaptureDir.IsEmpty()) return;
+    if (Action != INDEX_NONE)
+    {
+        if (Index < MotionCount())
+        {
+            CycleActions=false;
+            PlayMotion(Index);
+        }
+        return;
+    }
+    if (Index>=8) return;
+    if (Index<4) SelectFrame(Index);
+    else if (Index==4) { Orbit=173; SelectFrame(5); }
+    else if (Index==5) { Orbit=CoatReviewAngle; SelectFrame(1); }
+    else { Orbit=FrontReviewAngle; SelectFrame(Index==6 ? 1 : 6); }
 }
 
 void ABusanCitizenSample::SelectFrame(int NewFrame) { Frame = NewFrame; Zoom = 1; UpdateView(); }
@@ -204,6 +252,8 @@ void ABusanCitizenSample::ZoomIn() { Zoom = FMath::Max(.55, Zoom / 1.1); UpdateV
 void ABusanCitizenSample::ZoomOut() { Zoom = FMath::Min(1.6, Zoom * 1.1); UpdateView(); }
 void ABusanCitizenSample::ToggleReference()
 {
+    if (!Pair.IsEmpty()) return;
+    if (Action!=INDEX_NONE) ToggleMotions();
     Reference = !Reference;
     Original->SetVisibility(Reference);
     Photographer->SetVisibility(!Reference);
@@ -213,8 +263,11 @@ void ABusanCitizenSample::ToggleReference()
 void ABusanCitizenSample::UpdateView()
 {
     const FFraming& F = Frames[Frame];
-    const FVector Target = GetActorLocation() + FRotator(0,SubjectYaw,0).RotateVector(F.Target);
-    const double Distance = F.Distance * Zoom;
+    const bool Duo=!Pair.IsEmpty();
+    const double Lift=!Focus ? 6.5 : Focus==CitizenMotion::Gaeun+1 ? 0. : 13.;
+    const FVector Target = GetActorLocation() + FRotator(0,SubjectYaw,0).RotateVector(F.Target)+
+        FVector(0,0,Duo?Lift:0.);
+    const double Distance = F.Distance * Zoom*(Duo && !Focus ? (Frame==7?1.32:1.10) : 1.);
     const FVector Offset = FRotator(0,SubjectYaw+Orbit,0).Vector() * Distance + FVector(0,0,F.Elevation);
     Camera->SetWorldLocationAndRotation(Target+Offset, (-Offset).Rotation());
     Camera->SetFieldOfView(F.FOV);
@@ -262,7 +315,7 @@ void ABusanCitizenSample::Tick(float Dt)
     if (!City || !City->ReadyForPlay) return;
     if (!Ready)
     {
-        if (!Photographer->GetStaticMesh() || !Original->GetStaticMesh() || !GEngine->GameViewport)
+        if ((Pair.IsEmpty() && (!Photographer->GetStaticMesh() || !Original->GetStaticMesh())) || !GEngine->GameViewport)
         {
             UE_LOG(LogTemp, Error, TEXT("CITIZEN_SAMPLE missing mesh or viewport"));
             SetActorTickEnabled(false);
@@ -271,11 +324,13 @@ void ABusanCitizenSample::Tick(float Dt)
         }
         FVector At = BusanMap::FromMap(-1679,0,418);
         At.Z = City->Ground(At)+.35;
+        StartLocation=At;
         SetActorLocationAndRotation(At,FRotator::ZeroRotator);
         Sun=City->FindComponentByClass<UDirectionalLightComponent>();
         Sky=City->FindComponentByClass<USkyLightComponent>();
-        DayProbe=LoadObject<UTextureCube>(nullptr,TEXT("/Game/CitizenSample/TC_ShoreDay.TC_ShoreDay"));
-        DuskProbe=LoadObject<UTextureCube>(nullptr,TEXT("/Game/CitizenSample/TC_ShoreDusk.TC_ShoreDusk"));
+        const FString Folder=Pair.IsEmpty()?TEXT("/Game/CitizenSample/"):TEXT("/Game/Citizens/");
+        DayProbe=LoadObject<UTextureCube>(nullptr,*(Folder+TEXT("TC_ShoreDay.TC_ShoreDay")));
+        DuskProbe=LoadObject<UTextureCube>(nullptr,*(Folder+TEXT("TC_ShoreDusk.TC_ShoreDusk")));
         if (!Sun || !Sky)
         {
             UE_LOG(LogTemp,Error,TEXT("CITIZEN_SAMPLE missing coastal lighting"));
@@ -285,21 +340,45 @@ void ABusanCitizenSample::Tick(float Dt)
         }
         RememberDaylight();
         SetStudyLight(CoastDaylight);
-        Photographer->PrestreamTextures(180,true);
+        if (Pair.IsEmpty()) Photographer->PrestreamTextures(180,true);
         Orbit=21;
         if (FParse::Param(FCommandLine::Get(),TEXT("CitizenFront"))) { Orbit=FrontReviewAngle; Frame=1; }
         UpdateView();
         const FIntPoint Size=GEngine->GameViewport->Viewport->GetSizeXY();
-        UE_LOG(LogTemp,Display,TEXT("CITIZEN_SAMPLE ready gpu=%s viewport=%dx%d lods=%d bounds=%s"),
+        if (Pair.IsEmpty()) UE_LOG(LogTemp,Display,TEXT("CITIZEN_SAMPLE ready gpu=%s viewport=%dx%d lods=%d bounds=%s"),
             *GRHIAdapterName,Size.X,Size.Y,Photographer->GetStaticMesh()->GetNumLODs(),
             *Photographer->GetStaticMesh()->GetBoundingBox().GetSize().ToCompactString());
         Ready=true;
+        if (!Pair.IsEmpty() || FParse::Param(FCommandLine::Get(),TEXT("CitizenMotion")))
+        {
+            FParse::Value(FCommandLine::Get(),TEXT("CitizenMotionFPS="),CaptureFPS);
+            CaptureFPS=FMath::Clamp(CaptureFPS,0,60);
+            if (Pair.IsEmpty()) ToggleMotions();
+            else
+            {
+                CycleActions=true;
+                PlayMotion(FParse::Param(FCommandLine::Get(),TEXT("CitizenActivities")) ?
+                    CitizenMotion::Drink : CitizenMotion::Walk);
+            }
+            if (Action==INDEX_NONE) { FPlatformMisc::RequestExitWithStatus(false,1); return; }
+        }
     }
-    if (!CaptureDir.IsEmpty()) { Capture(); return; }
+    if (!CaptureDir.IsEmpty())
+    {
+        if (Action!=INDEX_NONE) CaptureMotion();
+        else Capture();
+        return;
+    }
+    if (Action!=INDEX_NONE) AdvanceMotion(Dt);
     if (const auto* PC=Cast<APlayerController>(GetController()))
     {
         const int Direction=int(PC->IsInputKeyDown(EKeys::Right))-int(PC->IsInputKeyDown(EKeys::Left));
-        if (Direction) { Orbit=FMath::Fmod(Orbit+Direction*65.*Dt,360.); UpdateView(); }
+        if (Direction)
+        {
+            Orbit=FMath::Fmod(Orbit+Direction*65.*Dt,360.);
+            UpdateView();
+            if (!Pair.IsEmpty()) SampleMotion(MotionTime);
+        }
         if (PC->WasInputKeyJustPressed(EKeys::Escape)) FPlatformMisc::RequestExit(false);
     }
 }

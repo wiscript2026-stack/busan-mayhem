@@ -261,6 +261,7 @@ void ABusanStreetLife::ResetState()
         W.Health=100; W.DownUntil=W.PanicUntil=W.Wait=W.NextVisit=W.Into=0; W.FellAt=-1;
         W.Door=INDEX_NONE; W.Visit=FWalker::Street; W.Along=W.Start; W.Lane=0;
         W.LastPosition=Paths[W.Path].Route.Sample(W.Along,W.Facing); W.LastPosition.Z=City->Ground(W.LastPosition);
+        if (W.Jogging) { W.Wait=6; W.Sign=1; W.Facing=FVector(-1.,-.5,0.).GetSafeNormal(); }
     }
     for (auto& D:Doors) { D.Open=D.Hold=0; D.Guest=INDEX_NONE; }
     Entries=Exits=0; LastQuality=LightQuality=-1; Nearby.Reset();

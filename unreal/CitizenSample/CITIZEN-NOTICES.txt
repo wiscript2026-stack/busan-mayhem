@@ -1,0 +1,25 @@
+Busan Mayhem | Citizens
+
+Minjun (local runner, a fictional resident of Busan)
+East Asian Man Head by Mint, CC0 1.0 Universal
+https://mint.gg/free-3d-models/east-asian-man-head
+https://creativecommons.org/publicdomain/zero/1.0/
+Adapted the head, fit and weighted the neck and jaw, added swept hair geometry
+and a skin and hair material. The two-tone Busan running kit is original.
+
+HSRD-100 by Digital Reality Lab, licensed under Creative Commons Attribution 4.0
+https://huggingface.co/datasets/digitalrealitylab/HSRD-100
+https://creativecommons.org/licenses/by/4.0/
+
+HSR0028-Body-016 (photographer)
+https://huggingface.co/datasets/digitalrealitylab/HSRD-100/tree/main/data/HSR0028/HSR0028-Body-016/scans
+Modified geometry, skin and material maps, hair, clothing, equipment, rig and animation.
+
+HSR0042-Body-018 (visiting runner, Alex)
+https://huggingface.co/datasets/digitalrealitylab/HSRD-100/tree/main/data/HSR0042/HSR0042-Body-018/scans
+The head, hair and neck were extracted, aligned, re-atlased, rigged and animated.
+The running jacket, trousers and trainers were made for this project.
+
+Hand geometry and skin derived from MakeHuman community assets (CC0), adapted to the citizen rigs.
+https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html

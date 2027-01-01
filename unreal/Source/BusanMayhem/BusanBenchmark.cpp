@@ -1,7 +1,9 @@
 #include "BusanBenchmark.h"
 #include "BusanCity.h"
+#include "BusanStreetLife.h"
 #include "BusanPlayer.h"
 #include "BusanPilotRig.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -186,6 +188,11 @@ void ABusanBenchmark::CheckPresentation(ABusanPlayer& P,APlayerController& PC)
         Tap(EKeys::Enter); Next(); return;
     case 6:
         if (P.Page!="game" || Now-StepTime<1.) return;
+        if (!P.City->Street || P.City->Street->Featured.Num()!=CitizenMotion::ProfileCount ||
+            !P.City->Street->Featured[CitizenMotion::Gaeun].Visible ||
+            !P.City->Street->Featured[CitizenMotion::Minjun].Visible ||
+            P.City->Street->Featured[CitizenMotion::Visitor].Visible)
+        { Fail(TEXT("missing beach citizens")); return; }
         Capture(TEXT("03-first-ready")); RestHand=P.Rig->HandLocation(1,true); Next(); return;
     case 7:
         Key(EKeys::Z,IE_Pressed); Next(); return;
@@ -202,6 +209,8 @@ void ABusanBenchmark::CheckPresentation(ABusanPlayer& P,APlayerController& PC)
         Tap(EKeys::G); Next(); return;
     case 11:
         if (!P.City->Talking || !Zone("accept")) { Fail(TEXT("client dialogue")); return; }
+        if (P.City->Street->Featured[CitizenMotion::Gaeun].Current!=CitizenMotion::Talk)
+        { Fail(TEXT("photographer did not switch to dialogue")); return; }
         Capture(TEXT("06-dialogue")); Next(); return;
     case 12:
         Tap(EKeys::Two); Next(); return;
@@ -261,6 +270,89 @@ void ABusanBenchmark::CheckPresentation(ABusanPlayer& P,APlayerController& PC)
     case 34:
         if (P.Cooldown[3]<=0 || P.Health!=FirstHP-5) { Fail(TEXT("wave input and independent cooldowns")); return; }
         Capture(TEXT("13-wave")); Next(); return;
+    case 35: case 38:
+    {
+        if (FScreenshotRequest::IsScreenshotRequested()) return;
+        if (Step==35)
+        {
+            // Clear the preceding combat test before greeting either jogger.
+            P.OpenPage("reset"); P.Restore();
+            while (P.City->Progress->Hour!=0) P.City->ChangeHour();
+        }
+        else Tap(EKeys::Escape);
+        const auto Profile=Step==35 ? CitizenMotion::Minjun : CitizenMotion::Visitor;
+        const auto* W=P.City->Street->Walkers.FindByPredicate([Profile](const auto& Person){
+            return Person.Appearance==Profile;
+        });
+        if (!W) { Fail(TEXT("jogger has no route")); return; }
+        const FVector Spot=W->LastPosition+FVector(-188,-94,100);
+        P.GetCharacterMovement()->StopMovementImmediately();
+        P.GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+        P.SetActorLocation(Spot,false,nullptr,ETeleportType::TeleportPhysics);
+        P.LastPos=Spot;
+        PC.SetControlRotation(FRotator(-8,26.565,0));
+        Next(); return;
+    }
+    case 36: case 39:
+        if (Now-StepTime<.55) return;
+        if (P.City->Street->Featured[CitizenMotion::Visitor].Visible!=(Step==39) ||
+            P.City->Street->Featured[CitizenMotion::Minjun].Visible!=(Step==36) ||
+            P.City->Street->Featured[CitizenMotion::Gaeun].Visible!=(Step==36))
+        { Fail(TEXT("visitor detail handoff")); return; }
+        Tap(EKeys::G); Next(); return;
+    case 37: case 40:
+    {
+        if (Now-StepTime<.45) return;
+        const auto Profile=Step==37 ? CitizenMotion::Minjun : CitizenMotion::Visitor;
+        if (!P.City->Talking || !P.City->Street->Walkers.IsValidIndex(P.City->Partner) ||
+            P.City->Street->Walkers[P.City->Partner].Appearance!=Profile ||
+            P.City->Street->Featured[Profile].Current!=CitizenMotion::Talk)
+        { Fail(TEXT("jogger did not switch to dialogue")); return; }
+        Capture(Step==37 ? TEXT("14-minjun") : TEXT("15-visitor")); Next(); return;
+    }
+    case 41:
+        if (FScreenshotRequest::IsScreenshotRequested()) return;
+        P.OpenPage("reset"); P.Restore();
+        P.SetActorLocation(P.City->Sites[1]+FVector(-485,-242,98),false,nullptr,ETeleportType::TeleportPhysics);
+        P.LastPos=P.GetActorLocation();
+        PC.SetControlRotation(FRotator(-6,29,0));
+        Next(); return;
+    case 42: case 43: case 44:
+    {
+        auto& Street=*P.City->Street;
+        const auto& A=Street.Featured[CitizenMotion::Gaeun];
+        const auto& B=Street.Featured[CitizenMotion::Minjun];
+        if (Step==42)
+        {
+            if (B.Elapsed<2.55) return;
+            if (!A.Visible || !B.Visible || !A.Phone->IsVisible() || A.Flask->IsVisible() ||
+                B.Current!=CitizenMotion::Drink || !B.Flask->IsVisible() || B.Phone->IsVisible())
+            { Fail(TEXT("phone and flask before evacuation")); return; }
+            Capture(TEXT("16-water-break")); Next(); return;
+        }
+        if (Step==43)
+        {
+            if (FScreenshotRequest::IsScreenshotRequested()) return;
+            Street.Disturb(P.GetActorLocation(),0,0);
+            Next(); return;
+        }
+        if (B.Elapsed<.68) return;
+        if (A.Current!=CitizenMotion::ShieldRun || B.Current!=CitizenMotion::ShieldRun ||
+            A.Elapsed<.3 || A.Phone->IsVisible() || A.Flask->IsVisible() ||
+            B.Phone->IsVisible() || B.Flask->IsVisible())
+        { Fail(TEXT("two citizens protecting their heads")); return; }
+        Capture(TEXT("17-shield-run")); Next(); return;
+    }
+    case 45:
+        if (P.City->Street->Featured[CitizenMotion::Minjun].Current!=CitizenMotion::Flee ||
+            P.City->Street->Featured[CitizenMotion::Gaeun].Current!=CitizenMotion::TakeCover) return;
+        UE_LOG(LogTemp,Display,TEXT("BUSAN_UI flask and phone interrupted, simultaneous shield run, sprint and cover"));
+        Next(); return;
+    case 46:
+        if (P.City->Street->Featured[CitizenMotion::Gaeun].Current!=CitizenMotion::Walk ||
+            P.City->Street->Featured[CitizenMotion::Minjun].Current!=CitizenMotion::Run) return;
+        UE_LOG(LogTemp,Display,TEXT("BUSAN_UI walkers resumed their routes"));
+        Next(); return;
     default:
         if (FScreenshotRequest::IsScreenshotRequested()) return;
         UE_LOG(LogTemp,Display,TEXT("BUSAN_UI done GPU=%s viewport=%dx%d"),*GRHIAdapterName,

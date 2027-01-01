@@ -8,4 +8,6 @@ if not exist "%sampleEditor%" (
     pause
     exit /b 1
 )
-start "Busan Mayhem - Photographer" "%sampleEditor%" "%~dp0..\BusanMayhem.uproject" "/Engine/Maps/Entry?game=/Script/BusanMayhem.BusanCitizenSampleMode" -game -fullscreen -ResX=1920 -ResY=1080 -ForceRes -nosplash -nosound -NoScreenMessages
+set "studyMode="
+if /I "%~1"=="Motions" set "studyMode=-CitizenMotion"
+start "Busan Mayhem - Photographer" "%sampleEditor%" "%~dp0..\BusanMayhem.uproject" "/Engine/Maps/Entry?game=/Script/BusanMayhem.BusanCitizenSampleMode" -game -fullscreen -ResX=1920 -ResY=1080 -ForceRes -nosplash -nosound -NoScreenMessages %studyMode%
